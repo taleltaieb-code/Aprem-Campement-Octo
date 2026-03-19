@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide Recrutement — Octo</title>
+<style>
+  :root {
+    --pink-dark:#72243E; --pink-med:#FBEAF0; --pink-border:#ED93B1;
+    --yellow-dark:#633806; --yellow-med:#FAEEDA; --yellow-border:#FAC775;
+    --blue-dark:#0C447C; --blue-med:#E6F1FB; --blue-border:#85B7EB;
+    --green-dark:#27500A; --green-med:#EAF3DE;
+    --red-dark:#791F1F; --red-med:#FCEBEB;
+    --g100:#F5F4F0; --g200:#E0DED8; --g600:#5F5E5A; --g900:#2C2C2A;
+    --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#F8F7F4;color:var(--g900);font-size:14px;line-height:1.6;}
+  .page{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+
+  /* SETUP BANNER */
+  #setup-banner{background:var(--yellow-med);border:1px solid var(--yellow-border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;}
+  #setup-banner.hidden{display:none;}
+  .setup-title{font-size:13px;font-weight:700;color:var(--yellow-dark);margin-bottom:8px;}
+  .setup-steps{font-size:12px;color:var(--yellow-dark);line-height:2.1;}
+  .setup-steps code{background:rgba(0,0,0,.09);padding:1px 6px;border-radius:4px;font-size:11px;font-family:monospace;}
+  .setup-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .setup-row input{flex:1;min-width:260px;border:1px solid var(--yellow-border);border-radius:8px;padding:8px 12px;font-size:12px;background:var(--white);color:var(--g900);outline:none;}
+  .setup-row input:focus{border-color:var(--yellow-dark);}
+  .btn-connect{padding:8px 20px;border-radius:8px;background:var(--yellow-dark);color:var(--white);border:none;cursor:pointer;font-size:12px;font-weight:600;}
+  .btn-dismiss{padding:8px 14px;border-radius:8px;background:transparent;color:var(--yellow-dark);border:1px solid var(--yellow-border);cursor:pointer;font-size:12px;}
+
+  /* STATUS */
+  #status-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--g600);margin-bottom:1.5rem;}
+  .sdot{width:8px;height:8px;border-radius:50%;background:var(--g200);flex-shrink:0;}
+  .sdot.live{background:#3B6D11;} .sdot.error{background:#A32D2D;} .sdot.loading{background:#EF9F27;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .btn-sm{padding:4px 12px;border-radius:6px;background:transparent;border:1px solid var(--g200);cursor:pointer;font-size:11px;color:var(--g600);}
+  .btn-sm:hover{border-color:var(--g600);}
+  .btn-sm.yellow{color:var(--yellow-dark);border-color:var(--yellow-border);}
+  .ml-auto{margin-left:auto;}
+
+  h1{font-size:22px;font-weight:700;margin-bottom:4px;}
+  .subtitle{font-size:13px;color:var(--g600);margin-bottom:1.5rem;}
+
+  /* TABS */
+  .tabs{display:flex;gap:8px;margin-bottom:2rem;flex-wrap:wrap;border-bottom:1px solid var(--g200);padding-bottom:1rem;}
+  .tab{padding:7px 18px;border-radius:20px;border:1px solid var(--g200);cursor:pointer;font-size:13px;background:var(--white);color:var(--g600);transition:all .15s;font-weight:500;}
+  .tab:hover{border-color:var(--g600);}
+  .tab.t-pink{background:var(--pink-med);color:var(--pink-dark);border-color:var(--pink-border);}
+  .tab.t-yellow{background:var(--yellow-med);color:var(--yellow-dark);border-color:var(--yellow-border);}
+  .tab.t-blue{background:var(--blue-med);color:var(--blue-dark);border-color:var(--blue-border);}
+  .tab.t-gray{background:var(--g100);color:var(--g900);border-color:var(--g200);}
+
+  .panel{display:none;} .panel.active{display:block;}
+  .sec{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--g600);margin:1.75rem 0 .75rem;}
+  .sec:first-child{margin-top:0;}
+
+  /* CARDS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+  .card{background:var(--white);border-radius:10px;padding:14px 16px;border-left:3px solid var(--ac,#ED93B1);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .card-title{font-weight:600;font-size:13px;margin-bottom:5px;}
+  .card-body{font-size:12px;color:var(--g600);line-height:1.6;}
+  .badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600;float:right;margin-left:6px;}
+  .badge.e{background:#EAF3DE;color:#27500A;}
+  .badge.i{background:#FAEEDA;color:#633806;}
+  .badge.u{background:var(--g100);color:var(--g600);}
+
+  /* PROFIL T */
+  .profil-t{background:var(--white);border-radius:12px;padding:20px 24px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:1rem;border:1px solid var(--g200);}
+  .profil-t h3{font-size:13px;font-weight:600;margin-bottom:16px;color:var(--g900);}
+  .t-diagram{display:flex;flex-direction:column;align-items:center;gap:0;}
+  .t-top{background:#FAEEDA;color:#633806;border-radius:8px;padding:8px 20px;font-size:12px;font-weight:600;text-align:center;width:100%;max-width:480px;}
+  .t-mid{display:flex;gap:12px;margin-top:10px;width:100%;max-width:480px;align-items:stretch;}
+  .t-conseil{flex:1;background:#E6F1FB;color:#185FA5;border-radius:8px;padding:10px 12px;font-size:11px;text-align:center;}
+  .t-expert{background:#F5F4F0;color:#444441;border-radius:8px;padding:10px 16px;font-size:11px;text-align:center;font-weight:600;border:1px solid #E0DED8;}
+  .t-real{flex:1;background:#EAF3DE;color:#27500A;border-radius:8px;padding:10px 12px;font-size:11px;text-align:center;}
+  .t-arrows{display:flex;gap:12px;width:100%;max-width:480px;margin-top:6px;}
+  .t-arrow{flex:1;text-align:center;font-size:11px;color:var(--g600);}
+
+  /* FICHE */
+  .fiche{background:var(--white);border:1px solid var(--g200);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .fh{padding:12px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;}
+  .fh:hover{background:var(--g100);}
+  .fnum{width:26px;height:26px;border-radius:50%;background:var(--yellow-med);color:var(--yellow-dark);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+  .fnum.g{background:var(--g100);color:var(--g600);}
+  .fhtitle{font-size:13px;font-weight:600;flex:1;}
+  .chev{font-size:12px;color:var(--g600);transition:transform .2s;}
+  .chev.open{transform:rotate(180deg);}
+  .fb{display:none;border-top:1px solid var(--g200);}
+  .fb.open{display:block;}
+  .qrow{padding:12px 18px;border-bottom:1px solid var(--g100);}
+  .qrow:last-child{border-bottom:none;}
+  .qq{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .qhint{font-size:11px;color:var(--g600);margin-bottom:8px;font-style:italic;}
+  .qrow textarea{width:100%;border:1px solid var(--g200);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--g900);background:var(--g100);resize:vertical;min-height:52px;font-family:inherit;line-height:1.5;outline:none;}
+  .qrow textarea:focus{border-color:#85B7EB;background:var(--white);}
+
+  /* LEXIQUE */
+  .lex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .lc{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:16px 18px;border-top:3px solid #185FA5;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .lterm{font-size:15px;font-weight:700;color:var(--blue-dark);margin-bottom:6px;}
+  .ldef{font-size:13px;line-height:1.65;margin-bottom:10px;}
+  .lsub{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--g600);margin:10px 0 4px;}
+  .lex-ex{font-size:12px;color:#185FA5;font-style:italic;background:var(--blue-med);padding:6px 10px;border-radius:6px;line-height:1.5;}
+  .lex-not{font-size:12px;color:var(--red-dark);background:var(--red-med);padding:6px 10px;border-radius:6px;line-height:1.5;}
+
+  /* SIGNAUX */
+  .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .sig-title{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;}
+  .sig-title.g{color:var(--green-dark);} .sig-title.r{color:var(--red-dark);}
+  .sig-item{display:flex;gap:10px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.5;margin-bottom:8px;}
+  .gitem{background:var(--green-med);color:var(--green-dark);}
+  .ritem{background:var(--red-med);color:var(--red-dark);}
+  .gdot{width:7px;height:7px;border-radius:50%;background:#3B6D11;margin-top:6px;flex-shrink:0;}
+  .rdot{width:7px;height:7px;border-radius:50%;background:#A32D2D;margin-top:6px;flex-shrink:0;}
+
+  /* BRUTS */
+  .brut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+  .postit{border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;}
+  .postit.rose{background:var(--pink-med);color:var(--pink-dark);border-left:3px solid var(--pink-border);}
+  .postit.jaune{background:var(--yellow-med);color:var(--yellow-dark);border-left:3px solid var(--yellow-border);}
+
+  .skeleton{background:linear-gradient(90deg,var(--g100) 25%,var(--g200) 50%,var(--g100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px;height:80px;margin-bottom:10px;}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  @media(max-width:540px){.sig-grid{grid-template-columns:1fr;}.t-mid{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div id="setup-banner">
+    <p class="setup-title">🔗 Connecter votre Google Sheet</p>
+    <div class="setup-steps">
+      <b>Étape 1</b> — Importer le fichier <code>.xlsx</code> dans Google Drive → il devient automatiquement un Google Sheet<br>
+      <b>Étape 2</b> — Dans le sheet : <code>Fichier</code> → <code>Partager</code> → <code>Publier sur le web</code> → format <code>CSV</code> → <code>Publier</code><br>
+      <b>Étape 3</b> — Copier l'ID depuis l'URL : <code>docs.google.com/spreadsheets/d/<b>[ID ICI]</b>/edit</code><br>
+      <b>Étape 4</b> — Coller l'ID ci-dessous → une seule fois, le HTML s'en souvient
+    </div>
+    <div class="setup-row">
+      <input type="text" id="sheet-id-input" placeholder="ID du Google Sheet (ex: 1BxiMVs0XRA5nF…)"/>
+      <button class="btn-connect" onclick="connectSheet()">Connecter</button>
+      <button class="btn-dismiss" onclick="dismissSetup()">Utiliser les données intégrées</button>
+    </div>
+  </div>
+
+  <h1>Guide Recrutement — Octo</h1>
+  <p class="subtitle">Issu de la session collective post-its · Mis à jour au fil des entretiens</p>
+
+  <div id="status-bar">
+    <div class="sdot" id="sdot"></div>
+    <span id="stext">Données intégrées</span>
+    <button class="btn-sm" id="btn-reload" onclick="loadSheet()" style="display:none">↻ Recharger</button>
+    <button class="btn-sm yellow ml-auto" onclick="showSetup()">⚙ Connecter un sheet</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab t-pink" onclick="showTab('p1',this,'pink')">🌸 Ce qu'on cherche</button>
+    <button class="tab" onclick="showTab('p2',this,'yellow')">🟡 Comment s'y prendre</button>
+    <button class="tab" onclick="showTab('p3',this,'blue')">🔵 Lexique</button>
+    <button class="tab" onclick="showTab('p4',this,'gray')">⚑ Signaux</button>
+    <button class="tab" onclick="showTab('p5',this,'gray')">📋 Post-its bruts</button>
+  </div>
+
+  <div id="p1" class="panel active"></div>
+  <div id="p2" class="panel"></div>
+  <div id="p3" class="panel"></div>
+  <div id="p4" class="panel"></div>
+  <div id="p5" class="panel"></div>
+
+</div>
+<script>
+// ── DEFAULT DATA ──────────────────────────────────────────────────────────────
+const D = {
+  criteres: [
+    {categorie:"Posture & état d'esprit",critere:"Curiosité active",description:"Curiosité tech, méthodo, Octo, clients. Être curieux et intéressé. Appétence métier réelle.",poids:"Essentiel"},
+    {categorie:"Posture & état d'esprit",critere:"Autonomie & pro-activité",description:"Avoir une attitude proactive : proposer des idées et les suivre jusqu'au bout. Ne pas attendre qu'on lui dise quoi faire.",poids:"Essentiel"},
+    {categorie:"Posture & état d'esprit",critere:"Engagement collectif",description:"Engagé dans le collectif. Propriétaire ET coéquipier. Intérêt pour le collectif > intérêts individuels. Se projette dans la culture Octo.",poids:"Essentiel"},
+    {categorie:"Posture & état d'esprit",critere:"Honnêteté & humilité",description:"Savoir être (honnêteté, respect). Dire « je ne comprends pas » mais comprendre à la fin. Réponse creusée, pas inventée. De humble ET confiant.",poids:"Essentiel"},
+    {categorie:"Communication",critere:"S'exprimer clairement et simplement",description:"S'exprimer clairement et simplement. Savoir mettre en avant son opinion. Vulgariser une problématique technique — #pédagogie.",poids:"Important"},
+    {categorie:"Communication",critere:"Structurer ses idées / raisonnement",description:"Structurer ses idées. Capacité à structurer un raisonnement. Naviguer dans l'espace des solutions.",poids:"Important"},
+    {categorie:"Communication",critere:"Pragmatisme",description:"Naviguer dans l'ambiguïté. Avoir un esprit critique et être capable de prendre du recul. Sait improviser.",poids:"Important"},
+    {categorie:"Communication",critere:"Ne pas rester dans sa bulle",description:"Communiquer spontanément. Naviguer dans sa bulle = RED FLAG si le candidat reste fermé sur lui-même.",poids:"Important"},
+    {categorie:"Compétences tech",critere:"Capacité à comprendre un besoin / problème",description:"La posture du candidat face à un problème. Solution focus. Sait analyser un problème sans avoir peur. Capacité à trouver des pistes.",poids:"Essentiel"},
+    {categorie:"Compétences tech",critere:"Expertise technique",description:"Bon techniquement et fonctionnellement (en fonction de son niveau). Logique de programmation. Un savoir-faire.",poids:"Essentiel"},
+    {categorie:"Compétences tech",critere:"Profil Généraliste / Expert / Boost IA",description:"Profil généraliste avec double levier selon la mission :\n• Côté CONSEIL : Boost IA → plus de conseil\n• Côté RÉALISATION : Boost IA → plus de réalisation\nL'expert est au centre, le généraliste est la base.",poids:"Essentiel"},
+    {categorie:"Compétences tech",critere:"Potentiel à apprendre / grandir",description:"Potentiel à apprendre / grandir. Façon d'échanger et de partager des idées, des solutions nouvelles. Appétence métier.",poids:"Important"},
+    {categorie:"Compétences tech",critere:"Langues",description:"Parler français + anglais. Un savoir-faire complémentaire.",poids:"Utile"},
+    {categorie:"Projection Octo",critere:"Participer à la vie du campement",description:"Participer à l'animation de la vie du campement en menant des actions concrètes. Animé par le collectif > intérêts individuels.",poids:"Important"},
+    {categorie:"Projection Octo",critere:"Se projette dans la culture Octo",description:"Se projette dans les valeurs / culture Octo. Propriétaire et coéquipier. Engagé dans le collectif.",poids:"Important"},
+    {categorie:"Projection Octo",critere:"Savoir s'adapter",description:"Savoir s'adapter à un contexte technique inconnu. Ne pas rester dans sa bulle.",poids:"Important"},
+  ],
+  questions: [
+    {section:"1 · Brise-glace & contexte Octo",question:"Échanges informels AVANT l'entretien",hint:"Technique délibérée d'observation : mettre à l'aise, observer naturellement style de communication et curiosité."},
+    {section:"1 · Brise-glace & contexte Octo",question:"Que sais-tu d'Octo ? Qu'est-ce qui t'a attiré ici ?",hint:"Engagement futur : qu'est-ce que tu as retenu jusqu'ici d'Octo et du campement ? Qu'est-ce qui est le + important pour toi pour travailler ?"},
+    {section:"1 · Brise-glace & contexte Octo",question:"Quel va être l'impact de l'IA pour toi, pour Octo, pour les clients ?",hint:"Observer : a-t-il une vision ? De la curiosité ? Du recul ? Test de projection dans le futur d'Octo."},
+    {section:"1 · Brise-glace & contexte Octo",question:"Do you speak English ? ¿Se habla español ?",hint:"Test naturel des langues. Observer l'aisance et la réaction."},
+    {section:"2 · Expertise & technique",question:"Je suis [tel profil], explique-moi [tel sujet] pour que je comprenne.",hint:"Voir s'il explique bien le contexte métier de son code. Vulgarise-t-il ? Pédagogie ?"},
+    {section:"2 · Expertise & technique",question:"Présente-moi un projet ou du code récent — structure CBTR",hint:"Voir s'il a : Contexte → Besoin → Tâche → Résultat. Quels choix ont amené à ça ?"},
+    {section:"2 · Expertise & technique",question:"Exercice live coding (en fonction du niveau, rapide)",hint:"Évaluer le PROCESSUS DE RÉFLEXION avant tout. Le code est secondaire. Alerte-t-il ? Se sent-il responsable de trouver ?"},
+    {section:"2 · Expertise & technique",question:"Test technique + entretien / discussion",hint:"Bon techniquement et fonctionnellement selon niveau. Quels choix ont amené à ça ?"},
+    {section:"3 · Résolution de problème",question:"Solution focus — quels problèmes difficiles as-tu rencontré ? Comment tu t'y es pris ? (tech, méthode, humainement)",hint:"Voir si le candidat alerte et se sent responsable de trouver la solution. Observer la posture face au problème."},
+    {section:"3 · Résolution de problème",question:"Mise en situation : scénario pendant lequel on évalue les réponses",hint:"Ex : expliquer les règles du Monopoly. Évaluer raisonnement, questions posées, navigation dans l'ambiguïté."},
+    {section:"3 · Résolution de problème",question:"Lui poser une question à laquelle il ne peut pas répondre",hint:"Sait-il imaginer / raisonner malgré tout ? Dit-il honnêtement « je ne sais pas » ?"},
+    {section:"3 · Résolution de problème",question:"Demander s'il voit des axes d'amélioration / futur apprentissage",hint:"Curiosité active, humilité, potentiel de croissance."},
+    {section:"4 · Pro-activité & posture",question:"Qu'est-ce que c'est pour toi la pro-activité ? Comment elle se matérialise ? Donne un exemple. D'où elle commence, où elle finit ?",hint:"Définir le critère ensemble. Vérifier cohérence entre discours et exemples."},
+    {section:"4 · Pro-activité & posture",question:"Scénario « poubelles » : tu vois un problème récurrent qui n'est pas ta responsabilité — tu fais quoi ?",hint:"Propriétaire : va-t-il chercher les causes ? Propose-t-il de prendre en charge ? = pro-activité"},
+    {section:"4 · Pro-activité & posture",question:"Check cohérence : reformuler la question (écoute active)",hint:"Observer si les réponses sont cohérentes. Écoute active : prend-il les perches, tire-t-il un fil ?"},
+    {section:"5 · Collectif & projection Octo",question:"Comment tu contribues à un collectif au-delà de ta mission ?",hint:"Intérêt collectif > intérêts individuels. 80% mission + 20% camp."},
+    {section:"5 · Collectif & projection Octo",question:"Questions du candidat",hint:"Qualité des questions : curiosité ? Profondeur ? Engagement ?"},
+    {section:"✓ Synthèse post-entretien",question:"Est-ce qu'on se voit travailler avec lui/elle au quotidien ?",hint:""},
+    {section:"✓ Synthèse post-entretien",question:"Va-t-il/elle s'intégrer au collectif ?",hint:""},
+    {section:"✓ Synthèse post-entretien",question:"Red flags observés",hint:""},
+    {section:"✓ Synthèse post-entretien",question:"Décision & suite (Go / No-go / À revoir — justification)",hint:""},
+  ],
+  lexique: [
+    {terme:"Pro-activité",definition:"Identifier un problème ou une opportunité sans qu'on vous le demande, et prendre des actions concrètes pour y répondre — jusqu'au bout. Proposer des idées et les suivre jusqu'au bout.",exemple:"Voir un problème récurrent dans l'équipe, proposer une solution et la porter sans attendre validation. Volontaire pour sortir les poubelles = comprendre les causes + prendre en charge.",pas:"Faire ce qu'on demande très bien. Signaler sans proposer de suite. Attendre qu'on lui dise quoi faire."},
+    {terme:"Curiosité active",definition:"Ne pas se contenter de ce qu'on sait. Aller chercher, poser des questions, s'intéresser au métier du client, aux méthodes Octo, aux nouvelles technos — par envie sincère.",exemple:"Lire sur le domaine métier du client avant une mission, sans qu'on le lui demande. Poser des questions sur les choix techniques d'un projet passé.",pas:"Suivre une formation parce que le plan de dev le prévoit. Dire « je suis curieux » sans pouvoir en donner un exemple récent."},
+    {terme:"Honnêteté",definition:"Dire clairement ce qu'on sait et ce qu'on ne sait pas. Réponse creusée plutôt qu'inventée. Dire « je ne comprends pas » mais comprendre à la fin.",exemple:"« Je ne connais pas ce sujet précisément, mais voici comment je raisonnerais pour l'aborder. » Réponse creusée = explorer, pas inventer.",pas:"Détourner la question pour parler de ce qu'on sait faire. Inventer une réponse plausible. Ne manquer pas d'occasion pour se vendre."},
+    {terme:"Pragmatisme",definition:"Aller à l'essentiel. Adapter sa réponse au contexte réel. Naviguer dans l'ambiguïté sans se bloquer. Esprit critique et recul. Niveau intelligent = pragmatisme.",exemple:"Proposer une solution 80% satisfaisante en 2 jours plutôt qu'attendre la solution parfaite en 2 semaines. Sait improviser.",pas:"Bâcler. Confondre pragmatisme et manque de rigueur."},
+    {terme:"Engagement collectif",definition:"Contribuer à la vie du campement au-delà de sa mission. Intérêt du collectif > intérêts individuels. Être propriétaire ET coéquipier. Animé par le collectif.",exemple:"Participer à un BBL, organiser un partage de connaissance, contribuer à un recrutement. 80% mission + 20% camp.",pas:"Être 100% mission et ne jamais participer à la vie du camp. Attendre qu'on lui demande explicitement."},
+    {terme:"Solution focus",definition:"Face à un problème, chercher activement des pistes. Se sentir responsable de trouver une sortie. Capacité à trouver des pistes. Analyser sans avoir peur.",exemple:"En live coding : si bloqué, reformuler, poser des questions, explorer une autre piste — sans panique. Alerte et se sent responsable.",pas:"Rester bloqué et attendre. Ne pas alerter. Résoudre seul sans jamais demander d'aide."},
+    {terme:"Pédagogie",definition:"Expliquer un concept technique à quelqu'un qui ne l'est pas. Vulgariser une problématique complexe pour la rendre accessible et actionnable.",exemple:"Expliquer les règles du Monopoly à quelqu'un qui n'y a jamais joué — sans jargon. Expliquer le contexte métier de son code.",pas:"Simplifier à l'excès. Expliquer uniquement à des pairs techniques."},
+    {terme:"Autonomie",definition:"Avancer seul sur un sujet, prendre des décisions dans son périmètre sans besoin d'une validation à chaque étape. Un savoir-faire.",exemple:"Identifier et résoudre un bug en production sans escalader immédiatement, puis rendre compte.",pas:"Travailler en silo sans jamais communiquer. Confondre autonomie et isolement."},
+    {terme:"Humilité",definition:"Reconnaître ses limites, être ouvert à la critique, accepter d'apprendre des autres. De humble ET confiant — les deux ensemble.",exemple:"Demander de l'aide sur un sujet hors de sa zone de confort sans que ça menace son ego. Dire « je ne sais pas » sans honte.",pas:"Manque de confiance. S'effacer. Ne pas oser défendre son point de vue."},
+    {terme:"Profil Généraliste / Expert / Boost IA",definition:"Profil cible : généraliste au centre, avec deux leviers possibles selon la mission. Côté CONSEIL : Boost IA possible (→ plus de conseil). Côté RÉALISATION : Boost IA possible (→ plus de réalisation). L'expert se situe au croisement.",exemple:"Un Octavien peut être mobilisé côté conseil ou réalisation. La compétence IA peut amplifier dans les deux directions selon le besoin client.",pas:"Un pur expert sans capacité de conseil. Un consultant sans ancrage technique. Quelqu'un qui ne peut opérer que dans un seul mode."},
+  ],
+  signaux: [
+    {type:"green",texte:"Dit « je ne comprends pas » mais comprend à la fin"},
+    {type:"green",texte:"Pose des questions pertinentes et tire un fil"},
+    {type:"green",texte:"Alerte et se sent responsable de trouver la solution"},
+    {type:"green",texte:"Explique le contexte métier de son code (structure CBTR)"},
+    {type:"green",texte:"Réponse creusée et honnête — pas inventée"},
+    {type:"green",texte:"Sait structurer un raisonnement"},
+    {type:"green",texte:"S'adapte à un contexte inconnu sans paniquer"},
+    {type:"green",texte:"Voit ses axes d'amélioration et les nomme"},
+    {type:"green",texte:"Se projette dans la culture Octo avec des exemples concrets"},
+    {type:"green",texte:"Questions de qualité en fin d'entretien"},
+    {type:"green",texte:"Écoute active : prend les perches, tire un fil"},
+    {type:"green",texte:"Volontaire pour prendre en charge un problème qui n'est pas le sien"},
+    {type:"green",texte:"Cherche à comprendre les causes avant d'agir"},
+    {type:"green",texte:"Intérêt pour le collectif visible dans ses exemples passés"},
+    {type:"red",texte:"Détourne la réponse pour que ça colle avec ce qu'il sait faire"},
+    {type:"red",texte:"Ne manque pas d'occasion pour se vendre"},
+    {type:"red",texte:"Reste dans sa bulle, ne communique pas spontanément"},
+    {type:"red",texte:"Aucune curiosité sur le sujet / la mission / Octo"},
+    {type:"red",texte:"Invente une réponse plutôt qu'admettre qu'il ne sait pas"},
+    {type:"red",texte:"Solution focus zéro : ne cherche pas, attend"},
+    {type:"red",texte:"Ne pose aucune question en fin d'entretien"},
+    {type:"red",texte:"100% mission, aucun intérêt pour le camp"},
+    {type:"red",texte:"Signale un problème sans proposer de suite"},
+    {type:"red",texte:"Ne peut pas donner d'exemple concret de pro-activité"},
+  ],
+  bruts: [
+    {couleur:"rose",texte:"Participer à l'animation de la vie du campement en menant des actions concrètes."},
+    {couleur:"rose",texte:"Engagé dans le collectif"},
+    {couleur:"rose",texte:"Propriétaire et coéquipier"},
+    {couleur:"rose",texte:"Intérêt pour le collectif + que des intérêts individuels"},
+    {couleur:"rose",texte:"Se projette (valeur / culture Octo)"},
+    {couleur:"rose",texte:"Curiosité active"},
+    {couleur:"rose",texte:"Curiosité : curiosité tech, méthodo Octo clients"},
+    {couleur:"rose",texte:"Être curieux intéressé"},
+    {couleur:"rose",texte:"Savoir être / valeurs (honnêteté, respect)"},
+    {couleur:"rose",texte:"S'exprimer clairement et simplement"},
+    {couleur:"rose",texte:"De humble & confiant"},
+    {couleur:"rose",texte:"Savoir mettre en avant son opinion"},
+    {couleur:"rose",texte:"AUTONOMIE / PRO-ACTIVITÉ"},
+    {couleur:"rose",texte:"Avoir une attitude proactive : proposer des idées et les suivre jusqu'au bout !"},
+    {couleur:"rose",texte:"Autonomie"},
+    {couleur:"rose",texte:"Pro-activité"},
+    {couleur:"rose",texte:"La posture du candidat face à un problème"},
+    {couleur:"rose",texte:"Potentiel à apprendre / grandir"},
+    {couleur:"rose",texte:"Dans sa bulle (communication)"},
+    {couleur:"rose",texte:"Pragmatisme — naviguer dans l'ambiguïté"},
+    {couleur:"rose",texte:"Parler français + anglais"},
+    {couleur:"rose",texte:"Honnêteté (dire je ne sais pas) — réponse creusée"},
+    {couleur:"rose",texte:"Savoir expliquer clairement / vulgariser une problématique technique — #pédagogie"},
+    {couleur:"rose",texte:"Avoir une appétence métier"},
+    {couleur:"rose",texte:"Un savoir-faire"},
+    {couleur:"rose",texte:"CAPACITÉ À COMPRENDRE UN BESOIN / PROB"},
+    {couleur:"rose",texte:"Solution focus"},
+    {couleur:"rose",texte:"Capacité à structurer un raisonnement — structurer un raisonnement"},
+    {couleur:"rose",texte:"Structurer ses idées"},
+    {couleur:"rose",texte:"Sa façon d'échanger et partager ses idées, des solutions nouvelles"},
+    {couleur:"rose",texte:"Compétences / raisonnement (naviguer dans l'espace des solutions)"},
+    {couleur:"rose",texte:"Sait analyser un problème sans avoir peur"},
+    {couleur:"rose",texte:"Avoir un esprit critique et être capable de prendre du recul"},
+    {couleur:"rose",texte:"Capacité à trouver des pistes à un problème"},
+    {couleur:"rose",texte:"Expertise tech — logique de programmation"},
+    {couleur:"rose",texte:"Bon techniquement et fonctionnellement (en fonction de son niveau)"},
+    {couleur:"rose",texte:"Sait improviser"},
+    {couleur:"rose",texte:"Savoir s'adapter à un contexte technique inconnu"},
+    {couleur:"rose",texte:"Conseil / Réalisation — GÉNÉRALISTE — Expert — Boost IA (schéma en T avec double flèche ←Expert→)"},
+    {couleur:"rose",texte:"Un savoir-faire"},
+    {couleur:"jaune",texte:"Quel va être l'impact de l'IA pour toi, Octo et les clients ?"},
+    {couleur:"jaune",texte:"Je suis [tel profil], explique-moi [tel sujet] pour que je comprenne"},
+    {couleur:"jaune",texte:"Voir s'il explique bien le contexte métier de son code"},
+    {couleur:"jaune",texte:"Quelle est ton expertise ?"},
+    {couleur:"jaune",texte:"Sait-il imaginer une histoire à une question à laquelle il ne peut pas répondre ?"},
+    {couleur:"jaune",texte:"Solution focus : quels problèmes as-tu rencontré factuellement ? Comment tu t'y es pris ? (tech, méthode, humainement) — voir si le candidat alerte et se sent responsable de trouver la solution"},
+    {couleur:"jaune",texte:"Live coding — processus de réflexion — code : secondaire"},
+    {couleur:"jaune",texte:"Exercices (en fonction du niveau) + rapides"},
+    {couleur:"jaune",texte:"Exercice live coding"},
+    {couleur:"jaune",texte:"Test technique — entretiens / questions / discussion"},
+    {couleur:"jaune",texte:"Expertise tech — Présente-moi ton code (voir s'il a : contexte, besoin, tâche, résultat) — quels choix ont amené à ça ?"},
+    {couleur:"jaune",texte:"Demandes s'il voit des axes d'amélioration ? Futur apprentissage ?"},
+    {couleur:"jaune",texte:"Que sais-tu d'Octo ?"},
+    {couleur:"jaune",texte:"100% mission → client 100% satisfait / 80% mission + 20% campement → client 70% satisfait"},
+    {couleur:"jaune",texte:"Se poser ces questions : est-ce qu'on se voit travailler avec lui ? Va-t-il s'intégrer au collectif ?"},
+    {couleur:"jaune",texte:"Engagement futur : qu'est-ce que tu as retenu jusqu'ici d'Octo et du campement ? Qu'est-ce qui est + important pour toi pour travailler ?"},
+    {couleur:"jaune",texte:"Do you speak English ? ¿Se habla español ?"},
+    {couleur:"jaune",texte:"Volontaire pour sortir les poubelles"},
+    {couleur:"jaune",texte:"Propriétaire : est-ce qu'il/elle va chercher les causes ? OK pour aller sortir les poubelles ? cf pro-activité"},
+    {couleur:"jaune",texte:"Check cohérence"},
+    {couleur:"jaune",texte:"Pose des questions"},
+    {couleur:"jaune",texte:"À observer : écoute active — pose des questions, prend les perches, tire un fil"},
+    {couleur:"jaune",texte:"Détourner la réponse pour que ça colle avec ce qu'il sait faire — RED FLAG"},
+    {couleur:"jaune",texte:"Dis qu'il ne comprend pas, mais comprend à la fin"},
+    {couleur:"jaune",texte:"Itératif — entonnoir 80% / 20% — pas de détails"},
+    {couleur:"jaune",texte:"Pragmatique : poser des questions ouvertes — comprend la nuance — répond mais va à l'essentiel — niveau intelligent = pragmatisme"},
+    {couleur:"jaune",texte:"Reformuler la question (écoute active)"},
+    {couleur:"jaune",texte:"Pendant l'évaluation, on propose un scénario pendant lequel on évalue les réponses du candidat"},
+    {couleur:"jaune",texte:"Échanges informels avant l'entretien"},
+    {couleur:"jaune",texte:"Expliquer les règles du Monopoly"},
+    {couleur:"jaune",texte:"Mise en situation"},
+    {couleur:"jaune",texte:"Ne manque pas d'occasion pour se vendre — RED FLAG"},
+    {couleur:"jaune",texte:"Pro-activité : qu'est-ce que c'est pour toi ? Comment elle se matérialise ? Donne un exemple. D'où elle commence, où elle finit ?"},
+    {couleur:"jaune",texte:"Je comprends : poser la réponse à une question ouverte"},
+    {couleur:"jaune",texte:"Définir le critère"},
+  ]
+};
+
+// ── GOOGLE SHEETS ─────────────────────────────────────────────────────────────
+let SHEET_ID = localStorage.getItem('octo_sheet_id') || null;
+
+function csvUrl(id, gid) {
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+}
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).map(line => {
+    const vals = [];
+    let cur = '', inQ = false;
+    for (const ch of line) {
+      if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { vals.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    vals.push(cur);
+    const row = {};
+    headers.forEach((h,i) => row[h] = (vals[i]||'').trim());
+    return row;
+  });
+}
+async function fetchTab(id, gid) {
+  const r = await fetch(csvUrl(id, gid));
+  if (!r.ok) throw new Error(r.status);
+  return parseCSV(await r.text());
+}
+async function loadSheet() {
+  if (!SHEET_ID) { renderAll(D); return; }
+  setStatus('loading','Chargement depuis Google Sheets…');
+  document.getElementById('btn-reload').style.display='none';
+  try {
+    const [cr,qu,lx,sg,br] = await Promise.all([
+      fetchTab(SHEET_ID,0),
+      fetchTab(SHEET_ID,1647731559),
+      fetchTab(SHEET_ID,218764123),
+      fetchTab(SHEET_ID,931451612),
+      fetchTab(SHEET_ID,445892301),
+    ]);
+    renderAll({criteres:cr,questions:qu,lexique:lx,signaux:sg,bruts:br});
+    const t = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    setStatus('live',`Connecté · Mis à jour à ${t}`);
+    document.getElementById('btn-reload').style.display='';
+  } catch(e) {
+    setStatus('error','Erreur connexion — données intégrées affichées');
+    renderAll(D);
+    document.getElementById('btn-reload').style.display='';
+  }
+}
+function connectSheet() {
+  const v = document.getElementById('sheet-id-input').value.trim();
+  const m = v.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  SHEET_ID = m ? m[1] : v;
+  if (!SHEET_ID) return;
+  localStorage.setItem('octo_sheet_id', SHEET_ID);
+  document.getElementById('setup-banner').classList.add('hidden');
+  loadSheet();
+}
+function dismissSetup() {
+  document.getElementById('setup-banner').classList.add('hidden');
+  renderAll(D);
+  setStatus('','Données intégrées (non connecté)');
+}
+function showSetup() {
+  document.getElementById('setup-banner').classList.remove('hidden');
+  if (SHEET_ID) document.getElementById('sheet-id-input').value = SHEET_ID;
+}
+function setStatus(s,t) {
+  document.getElementById('sdot').className = 'sdot'+(s?' '+s:'');
+  document.getElementById('stext').textContent = t;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+const CAT_AC = {
+  "Posture & état d'esprit":"#D4537E",
+  "Communication":"#993556",
+  "Compétences tech":"#72243E",
+  "Projection Octo":"#4B1528"
+};
+
+function renderCriteres(data) {
+  const cats = {};
+  data.forEach(r => { if(!cats[r.categorie]) cats[r.categorie]=[]; cats[r.categorie].push(r); });
+  let html = '';
+  // Profil T diagram
+  html += `<div class="profil-t">
+    <h3>Profil cible — Généraliste / Expert / Boost IA</h3>
+    <div class="t-diagram">
+      <div class="t-top">Généraliste (base commune à tous les Octaviens)</div>
+      <div class="t-arrows">
+        <div class="t-arrow">← Boost IA Conseil</div>
+        <div class="t-arrow" style="color:#888;font-weight:600">Expert</div>
+        <div class="t-arrow">Boost IA Réalisation →</div>
+      </div>
+      <div class="t-mid">
+        <div class="t-conseil"><strong>Conseil</strong><br>+ de conseil<br>avec IA</div>
+        <div class="t-expert">Expert<br><small>au centre</small></div>
+        <div class="t-real"><strong>Réalisation</strong><br>+ de réalisation<br>avec IA</div>
+      </div>
+    </div>
+  </div>`;
+  for (const [cat, items] of Object.entries(cats)) {
+    html += `<div class="sec">${cat}</div><div class="cards">`;
+    const ac = CAT_AC[cat]||'#999';
+    items.forEach(r => {
+      const bclass = r.poids==='Essentiel'?'e':r.poids==='Important'?'i':'u';
+      html += `<div class="card" style="--ac:${ac}">
+        <p class="card-title"><span class="badge ${bclass}">${r.poids}</span>${r.critere}</p>
+        <p class="card-body">${r.description.replace(/\n/g,'<br>')}</p>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById('p1').innerHTML = html;
+}
+
+function renderQuestions(data) {
+  const secs = {};
+  data.forEach(r => { if(!secs[r.section]) secs[r.section]=[]; secs[r.section].push(r); });
+  let html='', num=1, si=0;
+  for (const [sec, items] of Object.entries(secs)) {
+    const isLast = sec.startsWith('✓');
+    const fn = isLast
+      ? `<div class="fnum g">✓</div>`
+      : `<div class="fnum">${si+1}</div>`;
+    html += `<div class="fiche"><div class="fh" onclick="tog(this)">${fn}<span class="fhtitle">${sec}</span><span class="chev open">▼</span></div><div class="fb open">`;
+    items.forEach(r => {
+      html += `<div class="qrow"><p class="qq">${num++}. ${r.question}</p>${r.hint?`<p class="qhint">${r.hint}</p>`:''}<textarea rows="2" placeholder="Notes..."></textarea></div>`;
+    });
+    html += `</div></div>`;
+    si++;
+  }
+  document.getElementById('p2').innerHTML = html;
+}
+
+function renderLexique(data) {
+  let html = '<div class="lex-grid">';
+  data.forEach(r => {
+    html += `<div class="lc">
+      <p class="lterm">${r.terme}</p>
+      <p class="ldef">${r.definition}</p>
+      <p class="lsub">Exemple concret</p>
+      <p class="lex-ex">${r.exemple}</p>
+      <p class="lsub">Ce que ce n'est PAS</p>
+      <p class="lex-not">${r.pas}</p>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('p3').innerHTML = html;
+}
+
+function renderSignaux(data) {
+  const g = data.filter(r=>r.type==='green'), r = data.filter(r=>r.type==='red');
+  let html = '<div class="sig-grid"><div><p class="sig-title g">Green flags</p>';
+  g.forEach(x => html += `<div class="sig-item gitem"><div class="gdot"></div>${x.texte}</div>`);
+  html += '</div><div><p class="sig-title r">Red flags</p>';
+  r.forEach(x => html += `<div class="sig-item ritem"><div class="rdot"></div>${x.texte}</div>`);
+  html += '</div></div>';
+  document.getElementById('p4').innerHTML = html;
+}
+
+function renderBruts(data) {
+  let html = '<div class="brut-grid">';
+  data.forEach(r => {
+    const c = (r.couleur||'').toLowerCase().includes('rose') ? 'rose' : 'jaune';
+    html += `<div class="postit ${c}">${r.texte}</div>`;
+  });
+  html += '</div>';
+  document.getElementById('p5').innerHTML = html;
+}
+
+function renderAll(data) {
+  renderCriteres(data.criteres);
+  renderQuestions(data.questions);
+  renderLexique(data.lexique);
+  renderSignaux(data.signaux);
+  renderBruts(data.bruts);
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+function showTab(id, btn, color) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>{t.className='tab';});
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('t-'+color);
+}
+function tog(hdr) {
+  hdr.querySelector('.chev').classList.toggle('open');
+  hdr.nextElementSibling.classList.toggle('open');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+if (SHEET_ID) {
+  document.getElementById('setup-banner').classList.add('hidden');
+  loadSheet();
+} else {
+  renderAll(D);
+  setStatus('','Données intégrées (non connecté)');
+}
+</script>
+</body>
+</html>
