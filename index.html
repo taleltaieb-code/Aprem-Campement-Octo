@@ -18,27 +18,9 @@
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#F8F7F4;color:var(--g900);font-size:14px;line-height:1.6;}
   .page{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
 
-  /* SETUP BANNER */
-  #setup-banner{background:var(--yellow-med);border:1px solid var(--yellow-border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;}
-  #setup-banner.hidden{display:none;}
-  .setup-title{font-size:13px;font-weight:700;color:var(--yellow-dark);margin-bottom:8px;}
-  .setup-steps{font-size:12px;color:var(--yellow-dark);line-height:2.1;}
-  .setup-steps code{background:rgba(0,0,0,.09);padding:1px 6px;border-radius:4px;font-size:11px;font-family:monospace;}
-  .setup-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
-  .setup-row input{flex:1;min-width:260px;border:1px solid var(--yellow-border);border-radius:8px;padding:8px 12px;font-size:12px;background:var(--white);color:var(--g900);outline:none;}
-  .setup-row input:focus{border-color:var(--yellow-dark);}
-  .btn-connect{padding:8px 20px;border-radius:8px;background:var(--yellow-dark);color:var(--white);border:none;cursor:pointer;font-size:12px;font-weight:600;}
-  .btn-dismiss{padding:8px 14px;border-radius:8px;background:transparent;color:var(--yellow-dark);border:1px solid var(--yellow-border);cursor:pointer;font-size:12px;}
 
-  /* STATUS */
-  #status-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--g600);margin-bottom:1.5rem;}
-  .sdot{width:8px;height:8px;border-radius:50%;background:var(--g200);flex-shrink:0;}
-  .sdot.live{background:#3B6D11;} .sdot.error{background:#A32D2D;} .sdot.loading{background:#EF9F27;animation:pulse 1s infinite;}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-  .btn-sm{padding:4px 12px;border-radius:6px;background:transparent;border:1px solid var(--g200);cursor:pointer;font-size:11px;color:var(--g600);}
-  .btn-sm:hover{border-color:var(--g600);}
-  .btn-sm.yellow{color:var(--yellow-dark);border-color:var(--yellow-border);}
-  .ml-auto{margin-left:auto;}
+
+
 
   h1{font-size:22px;font-weight:700;margin-bottom:4px;}
   .subtitle{font-size:13px;color:var(--g600);margin-bottom:1.5rem;}
@@ -130,30 +112,12 @@
 <body>
 <div class="page">
 
-  <div id="setup-banner">
-    <p class="setup-title">🔗 Connecter votre Google Sheet</p>
-    <div class="setup-steps">
-      <b>Étape 1</b> — Importer le fichier <code>.xlsx</code> dans Google Drive → il devient automatiquement un Google Sheet<br>
-      <b>Étape 2</b> — Dans le sheet : <code>Fichier</code> → <code>Partager</code> → <code>Publier sur le web</code> → format <code>CSV</code> → <code>Publier</code><br>
-      <b>Étape 3</b> — Copier l'ID depuis l'URL : <code>docs.google.com/spreadsheets/d/<b>[ID ICI]</b>/edit</code><br>
-      <b>Étape 4</b> — Coller l'ID ci-dessous → une seule fois, le HTML s'en souvient
-    </div>
-    <div class="setup-row">
-      <input type="text" id="sheet-id-input" placeholder="ID du Google Sheet (ex: 1BxiMVs0XRA5nF…)"/>
-      <button class="btn-connect" onclick="connectSheet()">Connecter</button>
-      <button class="btn-dismiss" onclick="dismissSetup()">Utiliser les données intégrées</button>
-    </div>
-  </div>
+
 
   <h1>Guide Recrutement — Octo</h1>
   <p class="subtitle">Issu de la session collective post-its · Mis à jour au fil des entretiens</p>
 
-  <div id="status-bar">
-    <div class="sdot" id="sdot"></div>
-    <span id="stext">Données intégrées</span>
-    <button class="btn-sm" id="btn-reload" onclick="loadSheet()" style="display:none">↻ Recharger</button>
-    <button class="btn-sm yellow ml-auto" onclick="showSetup()">⚙ Connecter un sheet</button>
-  </div>
+
 
   <div class="tabs">
     <button class="tab t-pink" onclick="showTab('p1',this,'pink')">🌸 Ce qu'on cherche</button>
@@ -331,78 +295,7 @@ const D = {
   ]
 };
 
-// ── GOOGLE SHEETS ─────────────────────────────────────────────────────────────
-let SHEET_ID = localStorage.getItem('octo_sheet_id') || null;
 
-function csvUrl(id, gid) {
-  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
-}
-function parseCSV(text) {
-  const lines = text.trim().split('\n');
-  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim());
-  return lines.slice(1).map(line => {
-    const vals = [];
-    let cur = '', inQ = false;
-    for (const ch of line) {
-      if (ch === '"') inQ = !inQ;
-      else if (ch === ',' && !inQ) { vals.push(cur); cur = ''; }
-      else cur += ch;
-    }
-    vals.push(cur);
-    const row = {};
-    headers.forEach((h,i) => row[h] = (vals[i]||'').trim());
-    return row;
-  });
-}
-async function fetchTab(id, gid) {
-  const r = await fetch(csvUrl(id, gid));
-  if (!r.ok) throw new Error(r.status);
-  return parseCSV(await r.text());
-}
-async function loadSheet() {
-  if (!SHEET_ID) { renderAll(D); return; }
-  setStatus('loading','Chargement depuis Google Sheets…');
-  document.getElementById('btn-reload').style.display='none';
-  try {
-    const [cr,qu,lx,sg,br] = await Promise.all([
-      fetchTab(SHEET_ID,0),
-      fetchTab(SHEET_ID,1647731559),
-      fetchTab(SHEET_ID,218764123),
-      fetchTab(SHEET_ID,931451612),
-      fetchTab(SHEET_ID,445892301),
-    ]);
-    renderAll({criteres:cr,questions:qu,lexique:lx,signaux:sg,bruts:br});
-    const t = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-    setStatus('live',`Connecté · Mis à jour à ${t}`);
-    document.getElementById('btn-reload').style.display='';
-  } catch(e) {
-    setStatus('error','Erreur connexion — données intégrées affichées');
-    renderAll(D);
-    document.getElementById('btn-reload').style.display='';
-  }
-}
-function connectSheet() {
-  const v = document.getElementById('sheet-id-input').value.trim();
-  const m = v.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-  SHEET_ID = m ? m[1] : v;
-  if (!SHEET_ID) return;
-  localStorage.setItem('octo_sheet_id', SHEET_ID);
-  document.getElementById('setup-banner').classList.add('hidden');
-  loadSheet();
-}
-function dismissSetup() {
-  document.getElementById('setup-banner').classList.add('hidden');
-  renderAll(D);
-  setStatus('','Données intégrées (non connecté)');
-}
-function showSetup() {
-  document.getElementById('setup-banner').classList.remove('hidden');
-  if (SHEET_ID) document.getElementById('sheet-id-input').value = SHEET_ID;
-}
-function setStatus(s,t) {
-  document.getElementById('sdot').className = 'sdot'+(s?' '+s:'');
-  document.getElementById('stext').textContent = t;
-}
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 const CAT_AC = {
@@ -524,13 +417,7 @@ function tog(hdr) {
 }
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
-if (SHEET_ID) {
-  document.getElementById('setup-banner').classList.add('hidden');
-  loadSheet();
-} else {
-  renderAll(D);
-  setStatus('','Données intégrées (non connecté)');
-}
+renderAll(D);
 </script>
 </body>
 </html>
